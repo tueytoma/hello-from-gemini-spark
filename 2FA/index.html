@@ -3,25 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>คู่มือการตั้งค่า 2FA อย่างละเอียด - Gemini Spark</title>
+    <title>เปิดใช้งาน 2-Step Verification (2FA) - คู่มือและโหมดสาธิต</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0e0f12;
-            --surface-color: #1a1c23;
-            --surface-hover: #252833;
-            --border-color: #2e3240;
-            --text-primary: #e6e8f0;
-            --text-secondary: #9da3b4;
-            --text-muted: #62687a;
-            --gemini-gradient: linear-gradient(135deg, #4285f4 0%, #9b51e0 40%, #e91e63 70%, #fbbc05 100%);
-            --gemini-glow: rgba(155, 81, 224, 0.15);
-            --accent-blue: #4285f4;
-            --accent-green: #34a853;
-            --accent-warning: #fbbc05;
-            --card-radius: 20px;
+            --bg-color: #f7f9fa;
+            --surface-color: #ffffff;
+            --surface-hover: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --brand-blue: #2563eb;
+            --brand-blue-hover: #1d4ed8;
+            --brand-blue-light: #eff6ff;
+            --alert-orange-bg: #fff7ed;
+            --alert-orange-border: #ffedd5;
+            --alert-orange-text: #c2410c;
+            --notice-blue-bg: #f0f9ff;
+            --notice-blue-border: #e0f2fe;
+            --notice-blue-text: #0369a1;
+            --banner-purple-bg: #f3e8ff;
+            --card-radius: 16px;
         }
 
         * {
@@ -37,612 +42,543 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            line-height: 1.7;
-            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .ambient-bg {
-            position: fixed;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100vw;
-            height: 100vh;
-            background: 
-                radial-gradient(circle at 15% 15%, rgba(66, 133, 244, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 85% 25%, rgba(155, 81, 224, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 50% 75%, rgba(52, 168, 83, 0.05) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-            position: relative;
-            z-index: 1;
-            width: 100%;
-        }
-
-        /* Nav */
-        header {
+        /* Top Banner */
+        .top-banner {
+            background-color: var(--banner-purple-bg);
+            color: #581c87;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1rem 0;
-            margin-bottom: 2.5rem;
+            border-bottom: 1px solid #e9d5ff;
         }
 
-        .nav-back {
-            display: inline-flex;
+        .top-banner-content {
+            display: flex;
             align-items: center;
             gap: 0.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .blinking-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--brand-blue);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse-dot 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.3); }
+        }
+
+        .close-banner-btn {
+            background: none;
+            border: none;
+            color: #6b21a8;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0 0.5rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            width: 100%;
+        }
+
+        /* Nav Header */
+        .nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-back-link {
             color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.95rem;
-            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
             background: var(--surface-color);
             border: 1px solid var(--border-color);
-            border-radius: 99px;
             transition: all 0.2s ease;
         }
 
-        .nav-back:hover {
-            color: var(--text-primary);
-            border-color: #9b51e0;
+        .nav-back-link:hover {
             background: var(--surface-hover);
+            color: var(--brand-blue);
         }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-weight: 600;
-            font-size: 1.15rem;
-            text-decoration: none;
-            color: var(--text-primary);
-        }
-
-        .sparkle-icon {
-            width: 24px;
-            height: 24px;
-            background: var(--gemini-gradient);
-            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 17.3726 12 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
-            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 17.3726 12 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
-        }
-
-        /* Hero Header */
-        .hero-banner {
-            background: linear-gradient(180deg, rgba(26, 28, 35, 0.8) 0%, rgba(26, 28, 35, 0.4) 100%);
-            border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
-            padding: 3rem 2rem;
-            text-align: center;
-            margin-bottom: 3rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero-banner::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: var(--gemini-gradient);
-        }
-
-        .tag {
-            display: inline-block;
-            background: rgba(155, 81, 224, 0.15);
-            color: #c084fc;
-            border: 1px solid rgba(155, 81, 224, 0.3);
-            padding: 0.3rem 0.9rem;
-            border-radius: 99px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            margin-bottom: 1rem;
-        }
-
-        .hero-title {
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 600;
-            margin-bottom: 1rem;
-            letter-spacing: -0.01em;
-        }
-
-        .gradient-text {
-            background: var(--gemini-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-desc {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            max-width: 750px;
-            margin: 0 auto;
-            font-weight: 300;
-        }
-
-        /* Main Content Grid */
-        .section-block {
-            margin-bottom: 3.5rem;
-        }
-
-        .section-title {
+        .brand-logo {
+            font-family: serif;
             font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            color: var(--text-primary);
+            font-weight: 700;
+            color: #334155;
+            text-decoration: none;
         }
 
-        .section-title-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-        }
-
-        /* Intro Card */
-        .info-box {
+        /* Main Card Container */
+        .main-card {
             background: var(--surface-color);
             border: 1px solid var(--border-color);
             border-radius: var(--card-radius);
-            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            padding: 2.5rem 2rem;
             margin-bottom: 2rem;
         }
 
-        .info-box p {
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-        }
-
-        .info-box p:last-child {
-            margin-bottom: 0;
-        }
-
-        /* 2FA Types Cards */
-        .types-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .type-card {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
-            padding: 1.75rem;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s ease;
-        }
-
-        .type-card:hover {
-            border-color: rgba(155, 81, 224, 0.4);
-            transform: translateY(-3px);
-            background: var(--surface-hover);
-        }
-
-        .type-header {
+        /* Progress Steps Indicator */
+        .progress-tracker {
             display: flex;
             align-items: center;
-            gap: 0.85rem;
-            margin-bottom: 1rem;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            position: relative;
+            padding: 0 0.5rem;
         }
 
-        .type-icon {
-            font-size: 1.8rem;
+        .progress-tracker::before {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 0;
         }
 
-        .type-name {
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
-
-        .badge-sec {
-            display: inline-block;
-            padding: 0.2rem 0.6rem;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-left: auto;
-        }
-
-        .badge-sec.high {
-            background: rgba(52, 168, 83, 0.15);
-            color: #34a853;
-            border: 1px solid rgba(52, 168, 83, 0.3);
-        }
-
-        .badge-sec.max {
-            background: rgba(66, 133, 244, 0.15);
-            color: #60a5fa;
-            border: 1px solid rgba(66, 133, 244, 0.3);
-        }
-
-        .badge-sec.medium {
-            background: rgba(251, 188, 5, 0.15);
-            color: #fbbc05;
-            border: 1px solid rgba(251, 188, 5, 0.3);
-        }
-
-        .type-desc {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .pros-cons {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 12px;
-            padding: 1rem;
-            font-size: 0.88rem;
-            margin-top: auto;
-        }
-
-        .pros-cons p {
-            margin-bottom: 0.4rem;
-        }
-
-        .pros-cons p:last-child {
-            margin-bottom: 0;
-        }
-
-        /* Step by Step Timeline */
-        .timeline {
+        .step-node {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .step-item {
+            align-items: center;
+            gap: 0.4rem;
+            position: relative;
+            z-index: 1;
             background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
-            padding: 1.75rem;
-            display: flex;
-            gap: 1.5rem;
-            align-items: flex-start;
+            padding: 0 0.3rem;
         }
 
-        .step-number {
-            width: 44px;
-            height: 44px;
+        .step-circle {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: var(--gemini-gradient);
-            color: #fff;
-            font-weight: 700;
-            font-size: 1.2rem;
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            color: var(--text-muted);
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .step-content {
-            flex-grow: 1;
-        }
-
-        .step-title {
-            font-size: 1.15rem;
             font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--text-primary);
+            font-size: 0.9rem;
         }
 
-        .step-text {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
+        .step-node.active .step-circle {
+            background: var(--brand-blue);
+            border-color: var(--brand-blue);
+            color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .step-node.active .step-label {
+            color: var(--brand-blue);
+            font-weight: 600;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
             margin-bottom: 0.75rem;
         }
 
-        .step-tip {
-            background: rgba(66, 133, 244, 0.08);
-            border-left: 3px solid var(--accent-blue);
-            padding: 0.75rem 1rem;
-            border-radius: 0 8px 8px 0;
-            font-size: 0.88rem;
-            color: #a5b4fc;
+        .header-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
         }
 
-        /* Alert / Warning Box */
-        .alert-box {
-            background: rgba(251, 188, 5, 0.08);
-            border: 1px solid rgba(251, 188, 5, 0.3);
-            border-radius: var(--card-radius);
-            padding: 1.75rem;
+        /* Alerts & Badges */
+        .alerts-stack {
             display: flex;
-            gap: 1.25rem;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 2rem;
+        }
+
+        .alert-badge {
+            display: flex;
             align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.85rem 1.1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
         }
 
-        .alert-icon {
-            font-size: 2rem;
-            flex-shrink: 0;
+        .alert-badge.orange {
+            background-color: var(--alert-orange-bg);
+            border: 1px solid var(--alert-orange-border);
+            color: var(--alert-orange-text);
         }
 
-        .alert-title {
-            font-size: 1.1rem;
+        .alert-badge.blue {
+            background-color: var(--notice-blue-bg);
+            border: 1px solid var(--notice-blue-border);
+            color: var(--notice-blue-text);
+        }
+
+        /* Benefits Grid */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .benefit-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .benefit-title {
+            font-size: 0.95rem;
             font-weight: 600;
-            color: #fbbc05;
+            color: var(--text-primary);
+            margin-bottom: 0.35rem;
+        }
+
+        .benefit-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .direct-link-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.85rem 1.5rem;
+            background: var(--surface-color);
+            border: 1.5px solid var(--brand-blue);
+            color: var(--brand-blue);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            margin-bottom: 2.5rem;
+        }
+
+        .direct-link-btn:hover {
+            background: var(--brand-blue-light);
+        }
+
+        .section-divider {
+            border-top: 1px solid var(--border-color);
+            padding-top: 2rem;
+        }
+
+        .section-header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
             margin-bottom: 0.5rem;
         }
 
-        .alert-desc {
-            color: var(--text-secondary);
+        .section-instruction {
             font-size: 0.95rem;
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 2.5rem 0 1rem 0;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: auto;
-        }
-
-        footer a {
             color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Selectable Option Cards */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-card {
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-card.selected {
+            border-color: var(--brand-blue);
+            background: var(--brand-blue-light);
+        }
+
+        .option-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .option-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .radio-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+        }
+
+        .option-card.selected .radio-circle {
+            border-color: var(--brand-blue);
+            background: var(--brand-blue);
+        }
+
+        .option-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .methods-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .method-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            cursor: pointer;
+        }
+
+        .method-card:hover {
+            border-color: var(--brand-blue);
+            background: var(--brand-blue-light);
+        }
+
+        .method-icon {
+            font-size: 1.5rem;
+        }
+
+        .method-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .method-sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .cta-start-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: var(--brand-blue);
+            color: #ffffff;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
             text-decoration: none;
         }
 
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 640px) {
-            .step-item {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            .hero-banner {
-                padding: 2rem 1.25rem;
-            }
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--surface-color);
         }
     </style>
 </head>
 <body>
 
-    <div class="ambient-bg"></div>
-
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <a href="../index.html" class="nav-back">
-                ← กลับหน้าหลัก
-            </a>
-            <a href="../index.html" class="logo">
-                <div class="sparkle-icon"></div>
-                <span>Gemini Spark</span>
-            </a>
-        </header>
-
-        <!-- Hero Section -->
-        <section class="hero-banner">
-            <span class="tag">Cybersecurity Guide</span>
-            <h1 class="hero-title">
-                คู่มือการตั้งค่า <span class="gradient-text">Two-Factor Authentication (2FA)</span>
-            </h1>
-            <p class="hero-desc">
-                เรียนรู้วิธีปกป้องบัญชีออนไลน์ของคุณให้ปลอดภัยจากการถูกแฮกด้วยการยืนยันตัวตนสองขั้นตอนอย่างละเอียดในทุกขั้นตอน
-            </p>
-        </section>
-
-        <!-- Section 1: What is 2FA -->
-        <section class="section-block">
-            <h2 class="section-title">
-                <span class="section-title-icon">🔐</span>
-                2FA คืออะไร และทำไมจึงสำคัญ?
-            </h2>
-            <div class="info-box">
-                <p>
-                    <b>Two-Factor Authentication (2FA)</b> หรือการยืนยันตัวตนสองปัจจัย คือระบบความปลอดภัยที่ต้องใช้หลักฐาน 2 ประเภทแยกกันในการเข้าสู่ระบบบัญชีของคุณ แม้ว่าผู้ไม่หวังดีจะล่วงรู้รหัสผ่านของคุณ (Factor ที่ 1) แต่ก็จะไม่สามารถเข้าถึงบัญชีได้หากไม่มีอุปกรณ์ยืนยันตัวตนชิ้นที่สอง (Factor ที่ 2)
-                </p>
-                <p>
-                    <b>ปัจจัย 3 ประเภทในการยืนยันตัวตน:</b>
-                </p>
-                <ul style="padding-left: 1.5rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
-                    <li><b>Something you know:</b> สิ่งที่คุณรู้ เช่น รหัสผ่าน หรือ รหัส PIN</li>
-                    <li><b>Something you have:</b> สิ่งที่คุณมี เช่น แอปยืนยันตัวตนบนมือถือ, ฮาร์ดแวร์กุญแจความปลอดภัย (YubiKey), หรือ SMS</li>
-                    <li><b>Something you are:</b> สิ่งที่เป็นตัวคุณ เช่น ลายนิ้วมือ, สแกนใบหน้า (Biometrics)</li>
-                </ul>
-            </div>
-        </section>
-
-        <!-- Section 2: Types of 2FA -->
-        <section class="section-block">
-            <h2 class="section-title">
-                <span class="section-title-icon">📱</span>
-                ประเภทของ 2FA แต่ละแบบ และวิธีใช้งาน
-            </h2>
-
-            <div class="types-grid">
-
-                <!-- Type 1: Authenticator Apps -->
-                <div class="type-card">
-                    <div class="type-header">
-                        <span class="type-icon">📲</span>
-                        <div class="type-name">Authenticator App (TOTP)</div>
-                        <span class="badge-sec high">แนะนำสูง</span>
-                    </div>
-                    <p class="type-desc">
-                        แอปพลิเคชันสร้างรหัสสุ่ม 6 หลักเปลี่ยนทุกๆ 30 วินาที เช่น <b>Google Authenticator, Microsoft Authenticator, 1Password, Authy</b> หรือ <b>Bitwarden</b>
-                    </p>
-                    <div class="pros-cons">
-                        <p style="color: #34a853;"><b>ข้อดี:</b> ปลอดภัยสูง ไม่ต้องพึ่งสัญญาณโทรศัพท์ รหัสเปลี่ยนตลอดเวลา</p>
-                        <p style="color: #fbbc05;"><b>ข้อควรระวัง:</b> หากมือถือหายและไม่ได้สำรองข้อมูลไว้ อาจเข้าบัญชีไม่ได้</p>
-                    </div>
-                </div>
-
-                <!-- Type 2: Security Keys / Passkeys -->
-                <div class="type-card">
-                    <div class="type-header">
-                        <span class="type-icon">🔑</span>
-                        <div class="type-name">Security Keys / Passkeys</div>
-                        <span class="badge-sec max">ปลอดภัยสูงสุด</span>
-                    </div>
-                    <p class="type-desc">
-                        ใช้อุปกรณ์ฮาร์ดแวร์ Physical USB/NFC (เช่น YubiKey, Google Titan) หรือระบบ <b>Passkeys</b> ร่วมกับ Touch ID / Face ID
-                    </p>
-                    <div class="pros-cons">
-                        <p style="color: #34a853;"><b>ข้อดี:</b> ป้องกัน Phishing ได้ 100% ใช้งานง่ายแค่แตะอุปกรณ์</p>
-                        <p style="color: #fbbc05;"><b>ข้อควรระวัง:</b> มีค่าใช้จ่ายซื้ออุปกรณ์เพิ่ม และต้องพกติดตัว</p>
-                    </div>
-                </div>
-
-                <!-- Type 3: SMS / Mobile Text -->
-                <div class="type-card">
-                    <div class="type-header">
-                        <span class="type-icon">💬</span>
-                        <div class="type-name">SMS / ข้อความโทรศัพท์</div>
-                        <span class="badge-sec medium">ปานกลาง</span>
-                    </div>
-                    <p class="type-desc">
-                        ระบบส่งรหัส OTP ทางข้อความ SMS เข้าเบอร์โทรศัพท์มือถือที่ลงทะเบียนไว้
-                    </p>
-                    <div class="pros-cons">
-                        <p style="color: #34a853;"><b>ข้อดี:</b> ใช้งานง่ายที่สุด ไม่ต้องติดตั้งแอปเพิ่มเติม</p>
-                        <p style="color: #ea4335;"><b>ข้อควรระวัง:</b> เสี่ยงต่อการถูกโจมตีแบบ SIM Swapping หรือโดนดักจับสัญญาณ</p>
-                    </div>
-                </div>
-
-                <!-- Type 4: Backup / Recovery Codes -->
-                <div class="type-card">
-                    <div class="type-header">
-                        <span class="type-icon">📄</span>
-                        <div class="type-name">Backup Codes (รหัสสำรอง)</div>
-                        <span class="badge-sec high">จำเป็นต้องมี</span>
-                    </div>
-                    <p class="type-desc">
-                        ชุดรหัสฉุกเฉิน 8–10 ชุดที่ถูกสร้างขึ้นครั้งแรกเมื่อเปิดใช้งาน 2FA สำหรับใช้เข้าสู่ระบบเวลามือถือหาย
-                    </p>
-                    <div class="pros-cons">
-                        <p style="color: #34a853;"><b>ข้อดี:</b> เป็นวิธีเข้าบัญชีสุดท้ายเมื่ออุปกรณ์หลักสูญหาย</p>
-                        <p style="color: #ea4335;"><b>ข้อควรระวัง:</b> รหัสแต่ละตัวใช้ได้ครั้งเดียว ต้องเก็บไว้ในที่ปลอดภัยที่สุด</p>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Section 3: Step-by-Step Guide -->
-        <section class="section-block">
-            <h2 class="section-title">
-                <span class="section-title-icon">📝</span>
-                ขั้นตอนการตั้งค่า 2FA ทีละสเต็ป (Step-by-Step)
-            </h2>
-
-            <div class="timeline">
-
-                <!-- Step 1 -->
-                <div class="step-item">
-                    <div class="step-number">1</div>
-                    <div class="step-content">
-                        <h3 class="step-title">ดาวน์โหลดและเตรียมแอป Authenticator</h3>
-                        <p class="step-text">
-                            ดาวน์โหลดแอปยืนยันตัวตนลงในสมาร์ทโฟนของคุณก่อน เช่น <b>Google Authenticator</b> หรือ <b>Microsoft Authenticator</b> จาก App Store (iOS) หรือ Google Play Store (Android)
-                        </p>
-                        <div class="step-tip">
-                            💡 <b>แนะนำ:</b> เปิดใช้งานระบบ Cloud Backup ในแอป Authenticator เพื่อป้องกันข้อมูลรหัสหายเวลเปลี่ยนมือถือเครื่องใหม่
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="step-item">
-                    <div class="step-number">2</div>
-                    <div class="step-content">
-                        <h3 class="step-title">เข้าสู่หน้าตั้งค่าความปลอดภัย (Security Settings)</h3>
-                        <p class="step-text">
-                            ล็อกอินเข้าสู่บัญชีบริการที่คุณต้องการเปิด 2FA (เช่น Google, GitHub, Facebook, Binance) แล้วไปที่ <b>Settings (การตั้งค่า) → Security & Privacy (ความปลอดภัยและความเป็นส่วนตัว)</b>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="step-item">
-                    <div class="step-number">3</div>
-                    <div class="step-content">
-                        <h3 class="step-title">เลือกเปิดใช้งาน 2-Step Verification / 2FA</h3>
-                        <p class="step-text">
-                            มองหาเมนู <b>"Two-Factor Authentication"</b> หรือ <b>"2-Step Verification"</b> แล้วกด **Enable / Turn On** จากนั้นเลือกว่าจะใช้รูปแบบใด (แนะนำให้เลือก Authenticator App)
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="step-item">
-                    <div class="step-number">4</div>
-                    <div class="step-content">
-                        <h3 class="step-title">สแกน QR Code เพื่อเชื่อมต่ออุปกรณ์</h3>
-                        <p class="step-text">
-                            หน้าจอคอมพิวเตอร์จะปรากฏ **QR Code** ขึ้นมา ให้เปิดแอป Authenticator บนมือถือ กดปุ่ม <code>+</code> แล้วเลือก **"Scan a QR code"** เอากล้องสแกน QR Code บนหน้าจอ
-                        </p>
-                        <div class="step-tip">
-                            🔑 <b>ข้อควรจำ:</b> หากกล้องสแกนไม่ได้ ให้จดบันทึก รหัสข้อความ (Secret Key) ที่แสดงใต้ QR Code ไปป้อนใส่ในแอปแทน
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 5 -->
-                <div class="step-item">
-                    <div class="step-number">5</div>
-                    <div class="step-content">
-                        <h3 class="step-title">ป้อนรหัสทดสอบเพื่อยืนยันเปิดใช้งาน</h3>
-                        <p class="step-text">
-                            นำรหัสตัวเลข 6 หลักที่ปรากฏในแอป Authenticator ย้อนกลับมาป้อนลงในเว็บเพื่อยืนยันว่าการเชื่อมต่อถูกต้อง จากนั้นกด **Verify / Confirm**
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Step 6 -->
-                <div class="step-item">
-                    <div class="step-number">6</div>
-                    <div class="step-content">
-                        <h3 class="step-title">บันทึก Backup Codes (สำคัญที่สุด!)</h3>
-                        <p class="step-text">
-                            เมื่อตั้งค่าสำเร็จ เว็บไซต์จะแสดง **Backup Codes (รหัสสำรอง)** ประมาณ 8–10 ชุด ให้ทำการ **Download, Print พิมพ์ใส่กระดาษ หรือบันทึกไว้ใน Password Manager** ทันที
-                        </p>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Section 4: Warning & Best Practices -->
-        <section class="section-block">
-            <div class="alert-box">
-                <div class="alert-icon">⚠️</div>
-                <div>
-                    <h3 class="alert-title">ข้อควรระวังและแนวทางปฏิบัติตนที่ปลอดภัย</h3>
-                    <p class="alert-desc">
-                        • **ห้ามแชร์รหัส 2FA หรือ Backup Codes ให้ผู้อื่นเด็ดขาด** ไม่มีเจ้าหน้าที่ของบริการใดจะขอรหัส 2FA จากคุณ<br>
-                        • **บันทึก Backup Codes แยกจากโทรศัพท์** เพราะหากมือถือหาย Backup Codes จะเป็นสิ่งเดียวที่ช่วยกู้คืนบัญชีของคุณได้<br>
-                        • **หากเปลี่ยนมือถือใหม่** ต้องทำการย้ายบัญชี 2FA หรือตั้งค่าในเครื่องใหม่ให้เรียบร้อยก่อนทำการล้างข้อมูล (Format) เครื่องเก่า
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Footer -->
-        <footer>
-            <p>Created with Gemini Spark • <a href="../index.html">กลับสู่หน้าหลัก</a></p>
-        </footer>
-
+    <!-- Top Announcement Banner -->
+    <div class="top-banner" id="topBanner">
+        <div class="top-banner-content">
+            <span class="blinking-dot"></span>
+            <span><b>เราแนะนำ:</b> เราจะจับมือพาทำทีละขั้น เหมือนหน้าจอ Google ของจริงเลย ตรงไหนมีวงกลมสีฟ้ากะพริบ = จุดที่ให้กดต่อ 👇</span>
+        </div>
+        <button class="close-banner-btn" onclick="document.getElementById('topBanner').style.display='none'">✕</button>
     </div>
 
+    <div class="container">
+        <div class="nav-header">
+            <a href="../index.html" class="nav-back-link">← กลับหน้าหลัก</a>
+            <a href="#" class="brand-logo">dsk</a>
+        </div>
+
+        <main class="main-card">
+            <!-- Step Tracker -->
+            <div class="progress-tracker">
+                <div class="step-node active">
+                    <div class="step-circle">1</div>
+                    <span class="step-label">เริ่มต้น</span>
+                </div>
+                <div class="step-node">
+                    <div class="step-circle">2</div>
+                    <span class="step-label">เข้าระบบครั้งแรก</span>
+                </div>
+                <div class="step-node">
+                    <div class="step-circle">3</div>
+                    <span class="step-label">ตั้งรหัสผ่านใหม่</span>
+                </div>
+                <div class="step-node">
+                    <div class="step-circle">4</div>
+                    <span class="step-label">เปิดใช้ 2FA</span>
+                </div>
+                <div class="step-node">
+                    <div class="step-circle">5</div>
+                    <span class="step-label">เสร็จสิ้น</span>
+                </div>
+            </div>
+
+            <h1 class="header-title">เปิดใช้งาน 2-Step Verification (2FA)</h1>
+            <p class="header-subtitle">
+                เพื่อความปลอดภัยของบัญชี องค์กรจะเริ่ม <b>บังคับ</b> ให้ทุกคนเปิดการยืนยันตัวตน 2 ชั้น หากยังไม่เปิด อาจถูกล็อกออกจากระบบได้
+            </p>
+
+            <div class="alerts-stack">
+                <div class="alert-badge orange">
+                    <span>⏰</span>
+                    <span><b>กำหนดเปิดใช้งานตั้งแต่วันที่ 31 สิงหาคม 2569 เป็นต้นไป</b></span>
+                </div>
+                <div class="alert-badge blue">
+                    <span>ℹ️</span>
+                    <span><b>โปรดทราบ:</b> ระบบนี้เป็นเพียง <b>คู่มือสาธิต (guideline)</b> ที่ช่วยพาคุณดูขั้นตอนและปุ่มที่ต้องกดเท่านั้น ไม่ใช่การตั้งค่าจริง — เมื่อพร้อมแล้วค่อยไปกดตั้งค่าจริงบนหน้า Google</span>
+                </div>
+            </div>
+
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-title">🔒 ปลอดภัยขึ้น</div>
+                    <div class="benefit-desc">ต่อให้รหัสผ่านหลุด คนอื่นก็เข้าบัญชีไม่ได้</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-title">🚫 ไม่โดนล็อกเอาต์</div>
+                    <div class="benefit-desc">เปิดไว้ก่อนถึงกำหนด ใช้งานได้อย่างต่อเนื่อง</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-title">⚡ ทำครั้งเดียว</div>
+                    <div class="benefit-desc">ตั้งค่าเสร็จแล้วใช้ได้ยาว ๆ ไม่ยุ่งยาก</div>
+                </div>
+            </div>
+
+            <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" class="direct-link-btn">
+                🔗 ไปที่หน้าตั้งค่า 2FA ของ Google โดยตรง (เปิดแท็บใหม่)
+            </a>
+
+            <!-- Mode Selection -->
+            <div class="section-divider">
+                <h2 class="section-header-title">👇 ส่วนที่ 2 · โหมดจับมือทำทีละขั้น (สาธิต)</h2>
+                <p class="section-instruction">เลือกสถานะของคุณก่อน แล้วเริ่มไปพร้อมกันเลย 👇</p>
+
+                <div class="options-grid">
+                    <div class="option-card selected" onclick="selectOption(this)">
+                        <div class="option-header">
+                            <span class="option-title">🆕 ฉันเป็นพนักงานใหม่</span>
+                            <div class="radio-circle"></div>
+                        </div>
+                        <p class="option-desc">เพิ่งได้บัญชี ต้องล็อกอินและตั้งรหัสผ่านครั้งแรก</p>
+                    </div>
+
+                    <div class="option-card" onclick="selectOption(this)">
+                        <div class="option-header">
+                            <span class="option-title">👤 ฉันเป็นพนักงานปัจจุบัน</span>
+                            <div class="radio-circle"></div>
+                        </div>
+                        <p class="option-desc">มีบัญชีอยู่แล้ว ดูวิธีเปิด 2FA ได้เลย</p>
+                    </div>
+                </div>
+
+                <h3 class="methods-title">หรือเลือกประเภทการยืนยันตัวตน (2FA Methods) ที่คุณต้องการเรียนรู้:</h3>
+                <div class="methods-grid">
+                    <div class="method-card" onclick="selectMethod(this)">
+                        <span class="method-icon">📲</span>
+                        <div>
+                            <div class="method-name">Authenticator App</div>
+                            <div class="method-sub">Google / Microsoft Authenticator</div>
+                        </div>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this)">
+                        <span class="method-icon">🔑</span>
+                        <div>
+                            <div class="method-name">Passkeys / Hardware Key</div>
+                            <div class="method-sub">Touch ID / YubiKey</div>
+                        </div>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this)">
+                        <span class="method-icon">💬</span>
+                        <div>
+                            <div class="method-name">SMS OTP</div>
+                            <div class="method-sub">รหัสผ่านข้อความสั้น</div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#" class="cta-start-btn" onclick="alert('เริ่มต้นโหมดสาธิตการตั้งค่า 2FA'); return false;">
+                    เริ่มต้นขั้นตอนการตั้งค่าไปพร้อม ๆ กับเราได้เลยที่นี่ →
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <p>คู่มือฝึกใช้งานภายในองค์กร • หน้าจำลองตาม Google 2-Step Verification • เรียนรู้เพิ่มเติมที่ Google Support</p>
+    </footer>
+
+    <script>
+        function selectOption(el) {
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+        function selectMethod(el) {
+            document.querySelectorAll('.method-card').forEach(c => c.style.borderColor = 'var(--border-color)');
+            el.style.borderColor = 'var(--brand-blue)';
+            el.style.backgroundColor = 'var(--brand-blue-light)';
+        }
+    </script>
 </body>
 </html>
