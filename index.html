@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Spark - Capabilities & Overview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0e0f12;
+            --surface-color: #1a1c23;
+            --surface-hover: #252833;
+            --border-color: #2e3240;
+            --text-primary: #e6e8f0;
+            --text-secondary: #9da3b4;
+            --text-muted: #62687a;
+            --gemini-gradient: linear-gradient(135deg, #4285f4 0%, #9b51e0 40%, #e91e63 70%, #fbbc05 100%);
+            --gemini-glow: rgba(155, 81, 224, 0.15);
+            --card-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background glow */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100vw;
+            height: 100vh;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(66, 133, 244, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 30%, rgba(155, 81, 224, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(233, 30, 99, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+
+        /* Header / Navbar */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 1.25rem;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .sparkle-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--gemini-gradient);
+            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 12 17.3726 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 12 17.3726 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
+            animation: pulse-sparkle 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse-sparkle {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(155, 81, 224, 0.6)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 14px rgba(66, 133, 244, 0.8)); }
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.85rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 4rem auto;
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .gradient-text {
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        /* Search / Filter Controls */
+        .search-box {
+            position: relative;
+            max-width: 560px;
+            margin: 0 auto 2.5rem auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.25rem 1rem 3rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 99px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-input:focus {
+            border-color: #9b51e0;
+            box-shadow: 0 0 0 3px var(--gemini-glow);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            fill: var(--text-muted);
+        }
+
+        .categories-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .filter-btn {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.5rem 1.2rem;
+            border-radius: 99px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            border-color: #9b51e0;
+        }
+
+        .filter-btn.active {
+            background: rgba(155, 81, 224, 0.15);
+        }
+
+        /* Capability Cards Grid */
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 1.75rem;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gemini-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            background: var(--surface-hover);
+            border-color: rgba(155, 81, 224, 0.4);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: auto;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .feature-bullet {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #9b51e0;
+            margin-top: 0.55rem;
+            flex-shrink: 0;
+        }
+
+        /* Bottom Interactive Bar */
+        .bottom-bar {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .bottom-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .bottom-text strong {
+            color: var(--text-primary);
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(52, 168, 83, 0.1);
+            border: 1px solid rgba(52, 168, 83, 0.3);
+            color: #34a853;
+            padding: 0.4rem 0.9rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #34a853;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #34a853;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2.5rem 0 1rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .capabilities-grid {
+                grid-template-columns: 1fr;
+            }
+            .bottom-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <a href="#" class="logo">
+                <div class="sparkle-icon"></div>
+                <span>Gemini Spark</span>
+            </a>
+            <div class="badge">Personal AI Assistant</div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1 class="hero-title">
+                สวัสดี! <span class="gradient-text">Gemini Spark</span> ทำอะไรได้บ้าง?
+            </h1>
+            <p class="hero-subtitle">
+                สรุปความสามารถ ศักยภาพ และเครื่องมือทั้งหมดของ Gemini Spark ในการช่วยจัดการงาน วิจัย และพัฒนาโปรเจกต์ของคุณ
+            </p>
+
+            <!-- Search Filter Input -->
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24">
+                    <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+                <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาความสามารถ เช่น Gmail, GitHub, ค้นหาเว็บ...">
+            </div>
+
+            <!-- Categories Filter -->
+            <div class="categories-filter" id="categoriesFilter">
+                <button class="filter-btn active" data-category="all">ทั้งหมด</button>
+                <button class="filter-btn" data-category="workspace">Google Workspace</button>
+                <button class="filter-btn" data-category="search">Search & Intelligence</button>
+                <button class="filter-btn" data-category="dev">Coding & GitHub</button>
+                <button class="filter-btn" data-category="tasks">Tasks & Schedules</button>
+                <button class="filter-btn" data-category="agents">Subagents & Skills</button>
+            </div>
+        </section>
+
+        <!-- Capabilities Grid -->
+        <main class="capabilities-grid" id="capabilitiesGrid">
+
+            <!-- Card 1: Google Workspace -->
+            <div class="card" data-category="workspace">
+                <div class="card-header">
+                    <div class="card-icon">📁</div>
+                    <h2 class="card-title">Google Workspace</h2>
+                </div>
+                <p class="card-description">เชื่อมต่อและจัดการข้อมูลในระบบนิเวศ Google ทั้งหมดได้แบบไร้รอยต่อ</p>
+                <ul class="feature-list">
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Gmail:</b> ค้นหา อ่าน ร่าง เขียน ตอบกลับ จัดการอีเมล และสร้างฟิลเตอร์</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Calendar:</b> ค้นหาตารางงาน สร้าง แก้ไข และตอบรับการนัดหมาย</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Drive & Docs:</b> ค้นหา อ่าน สร้าง แก้ไขเอกสาร และจัดการไฟล์</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Sheets & Slides:</b> สรุป วางโครงสร้าง คำนวณ และสร้างสไลด์การนำเสนอ</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Google Chat:</b> ค้นหา ค้นข้อความ และรับส่งข้อความใน Spaces หรือ DM</span></li>
+                </ul>
+            </div>
+
+            <!-- Card 2: Web Search & Real-time Info -->
+            <div class="card" data-category="search">
+                <div class="card-header">
+                    <div class="card-icon">🌐</div>
+                    <h2 class="card-title">Web Search & Intelligence</h2>
+                </div>
+                <p class="card-description">ค้นหาและดึงข้อมูลแบบเรียลไทม์จากอินเทอร์เน็ตและบริการชั้นนำ</p>
+                <ul class="feature-list">
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Google Search & Browse:</b> ค้นหาข้อมูลเชิงลึก สรุปข่าวสาร และเปิดอ่านหน้าเว็บ</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Browser Agent:</b> โต้ตอบกับหน้าเว็บที่ซับซ้อนด้วยระบบอัตโนมัติ</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Google Flights & Hotels:</b> ค้นหาเที่ยวบินและข้อมูลที่พักราคาดีที่สุด</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Google Maps & Finance:</b> นำทาง ค้นหาสถานที่ และเช็คราคาหุ้น/อัตราแลกเปลี่ยน</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>YouTube Metadata:</b> ดึงข้อมูลวิดีโอและซับไตเติล</span></li>
+                </ul>
+            </div>
+
+            <!-- Card 3: Coding & GitHub -->
+            <div class="card" data-category="dev">
+                <div class="card-header">
+                    <div class="card-icon">⚡</div>
+                    <h2 class="card-title">Coding & GitHub Management</h2>
+                </div>
+                <p class="card-description">เครื่องมือสำหรับนักพัฒนาเพื่อจัดการซอร์สโค้ดและรันสคริปต์อัตโนมัติ</p>
+                <ul class="feature-list">
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>GitHub Repositories:</b> สร้าง ฟอร์ก ค้นหา และอัปเดตไฟล์ใน Repository</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>PRs & Issues:</b> สร้าง/จัดการ Pull Requests, Issues และ Review Comments</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Secret Scanning:</b> ตรวจสอบและสแกนหารหัสผ่านหรือ API Keys ที่หลุดในโค้ด</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>VM Shell Execution:</b> รันคำสั่ง Bash และ Python สำหรับการประมวลผลข้อมูล</span></li>
+                </ul>
+            </div>
+
+            <!-- Card 4: Tasks & Schedules -->
+            <div class="card" data-category="tasks">
+                <div class="card-header">
+                    <div class="card-icon">⏰</div>
+                    <h2 class="card-title">Tasks & Scheduled Automation</h2>
+                </div>
+                <p class="card-description">จัดระเบียบชีวิตและตั้งเวลาการทำงานอัตโนมัติตามเงื่อนไขต่างๆ</p>
+                <ul class="feature-list">
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Google Tasks:</b> บันทึก แก้ไข และทำเครื่องหมายสิ่งที่ต้องทำ</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Notes & Lists:</b> บันทึกโน้ตและรายการสิ่งของที่ต้องการ</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Cron Schedules:</b> ตั้งเวลาทำงานซ้ำตามช่วงเวลา (เช่น ทุกเช้า 9:00 น.)</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Conditional Triggers:</b> ตรวจสอบเงื่อนไขอีเมลใหม่หรือการเปลี่ยนแปลงบนเว็บ</span></li>
+                </ul>
+            </div>
+
+            <!-- Card 5: Subagents & Custom Skills -->
+            <div class="card" data-category="agents">
+                <div class="card-header">
+                    <div class="card-icon">🤖</div>
+                    <h2 class="card-title">Subagents & Custom Skills</h2>
+                </div>
+                <p class="card-description">ขยายขีดความสามารถด้วยการทำงานแบบ Multi-agent และทักษะเฉพาะทาง</p>
+                <ul class="feature-list">
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Subagent Delegation:</b> กระจายงานวิเคราะห์เชิงลึกให้ Subagents ช่วยประมวลผลขนานกัน</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Custom Skill Creation:</b> สร้างทักษะใหม่ (Skill) เพื่อการทำงานเฉพาะด้าน</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Context Service Agent:</b> ค้นหาข้อมูลข้ามบริการทั้งหมดด้วยข้อความธรรมชาติ</span></li>
+                </ul>
+            </div>
+
+            <!-- Card 6: Safety & Privacy -->
+            <div class="card" data-category="all">
+                <div class="card-header">
+                    <div class="card-icon">🛡️</div>
+                    <h2 class="card-title">Safety & Privacy Policy</h2>
+                </div>
+                <p class="card-description">ปกป้องข้อมูลส่วนบุคคลอย่างเคร่งครัดตามมาตรฐานความปลอดภัย</p>
+                <ul class="feature-list">
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Sensitive Data Guard:</b> ไม่เปิดเผยข้อมูลส่วนบุคคลหรือข้อมูลอ่อนไหวโดยไม่ได้รับอนุญาต</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Source Citation:</b> อ้างอิงลิงก์ต้นทางของข้อมูลเสมอเพื่อให้ตรวจสอบได้</span></li>
+                    <li class="feature-item"><span class="feature-bullet"></span><span><b>Isolated Execution:</b> ทำงานในสภาพแวดล้อมที่ปลอดภัยและแยกสัดส่วน</span></li>
+                </ul>
+            </div>
+
+        </main>
+
+        <!-- Bottom Banner -->
+        <div class="bottom-bar">
+            <div class="bottom-text">
+                <strong>พร้อมช่วยคุณทำงานตลอด 24 ชั่วโมง</strong> — ให้ Gemini Spark ช่วยจัดการวันของคุณได้อย่างมีประสิทธิภาพ
+            </div>
+            <div class="status-pill">
+                <div class="status-dot"></div>
+                System Operational
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Built with Gemini Spark • <a href="https://github.com/tueytoma/hello-from-gemini-spark" target="_blank">View on GitHub</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Interactive Filter & Search Script
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.card');
+
+        let activeCategory = 'all';
+
+        function filterCards() {
+            const query = searchInput.value.toLowerCase().trim();
+
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const text = card.textContent.toLowerCase();
+
+                const matchesCategory = (activeCategory === 'all' || category === activeCategory || category === 'all');
+                const matchesSearch = text.includes(query);
+
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', filterCards);
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeCategory = btn.getAttribute('data-category');
+                filterCards();
+            });
+        });
+    </script>
+</body>
+</html>
