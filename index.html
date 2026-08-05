@@ -86,8 +86,8 @@
             width: 28px;
             height: 28px;
             background: var(--gemini-gradient);
-            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 12 17.3726 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
-            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 12 17.3726 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
+            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 17.3726 12 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 17.3726 12 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z"/></svg>') no-repeat center / contain;
             animation: pulse-sparkle 3s infinite ease-in-out;
         }
 
@@ -505,6 +505,22 @@
                     <li class="feature-item"><span class="feature-bullet"></span><span><b>Source Citation:</b> อ้างอิงลิงก์ต้นทางของข้อมูลเสมอเพื่อให้ตรวจสอบได้</span></li>
                     <li class="feature-item"><span class="feature-bullet"></span><span><b>Isolated Execution:</b> ทำงานในสภาพแวดล้อมที่ปลอดภัยและแยกสัดส่วน</span></li>
                 </ul>
+            </div>
+
+            <!-- Card 7: 2FA Cybersecurity Guide -->
+            <div class="card" data-category="all" style="border-color: rgba(66, 133, 244, 0.4); background: linear-gradient(180deg, var(--surface-color) 0%, rgba(66, 133, 244, 0.05) 100%);">
+                <div class="card-header">
+                    <div class="card-icon" style="background: rgba(66, 133, 244, 0.15); color: #4285f4;">🔐</div>
+                    <h2 class="card-title">คู่มือการตั้งค่า 2FA</h2>
+                </div>
+                <p class="card-description">คู่มืออธิบายการใช้งาน Two-Factor Authentication อย่างละเอียดทีละขั้นตอน</p>
+                <ul class="feature-list" style="margin-bottom: 1.25rem;">
+                    <li class="feature-item"><span class="feature-bullet" style="background: #4285f4;"></span><span><b>ประเภทของ 2FA:</b> Authenticator App, Security Keys, SMS</span></li>
+                    <li class="feature-item"><span class="feature-bullet" style="background: #4285f4;"></span><span><b>วิธีตั้งค่าทีละสเต็ป:</b> คำแนะนำการสแกน QR Code และรหัสสำรอง</span></li>
+                </ul>
+                <a href="2FA/index.html" style="display: inline-block; text-align: center; background: var(--gemini-gradient); color: #fff; padding: 0.65rem 1.25rem; border-radius: 99px; text-decoration: none; font-weight: 500; font-size: 0.9rem; margin-top: auto; transition: opacity 0.2s ease;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                    อ่านคู่มือการตั้งค่า 2FA →
+                </a>
             </div>
 
         </main>
